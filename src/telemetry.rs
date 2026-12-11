@@ -848,9 +848,12 @@ impl Drop for Telemetry {
 }
 
 fn write_access_log(receiver: mpsc::Receiver<String>, metrics: Arc<Metrics>) {
-    let stderr = io::stderr();
-    let mut writer = BufWriter::new(stderr.lock());
+    let mut write_failed = false;
+
     while let Ok(line) = receiver.recv() {
+        let stderr = io::stderr();
+        let mut writer = BufWriter::new(stderr.lock());
+
         if writeln!(writer, "{line}")
             .and_then(|()| writer.flush())
             .is_err()
@@ -858,18 +861,17 @@ fn write_access_log(receiver: mpsc::Receiver<String>, metrics: Arc<Metrics>) {
             metrics
                 .access_log_write_failures
                 .fetch_add(1, Ordering::Relaxed);
-            while receiver.recv().is_ok() {
-                metrics
-                    .access_log_write_failures
-                    .fetch_add(1, Ordering::Relaxed);
-            }
-            return;
+            write_failed = true;
+            break;
         }
     }
-    if writer.flush().is_err() {
-        metrics
-            .access_log_write_failures
-            .fetch_add(1, Ordering::Relaxed);
+
+    if write_failed {
+        while receiver.recv().is_ok() {
+            metrics
+                .access_log_write_failures
+                .fetch_add(1, Ordering::Relaxed);
+        }
     }
 }
 
