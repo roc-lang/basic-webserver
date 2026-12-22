@@ -243,6 +243,7 @@ fn stop<T: Send + 'static>(inner: &Inner<T>) {
 }
 
 fn worker_loop<T: Send + 'static>(inner: Arc<Inner<T>>) {
+    crate::stack_overflow::install_for_current_thread();
     loop {
         let job = {
             let mut state = inner

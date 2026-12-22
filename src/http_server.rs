@@ -787,6 +787,8 @@ where
     };
 
     let reason = match tokio::runtime::Builder::new_multi_thread()
+        // These threads run Roc code too, when they drop Roc-owned values.
+        .on_thread_start(crate::stack_overflow::install_for_current_thread)
         .enable_all()
         .build()
     {

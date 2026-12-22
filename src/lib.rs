@@ -42,6 +42,7 @@ mod roc_platform_abi;
 mod server_transport;
 mod shutdown;
 mod sqlite;
+mod stack_overflow;
 mod stdio;
 mod tcp;
 mod telemetry;
@@ -54,6 +55,7 @@ pub extern "C" fn main(_argc: i32, _argv: *const *const std::ffi::c_char) -> i32
 }
 
 pub fn rust_main() -> i32 {
+    stack_overflow::install_for_current_thread();
     env::initialize_launch_dir();
     abi::initialize_roc_host();
     #[cfg(feature = "benchmark-simulation")]
