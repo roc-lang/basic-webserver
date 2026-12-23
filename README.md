@@ -90,8 +90,8 @@ forces exit because it is unsafe to destroy context still used by Roc code.
 
 An error returned by `respond!` is inspected and logged with request context,
 then converted to a generic HTTP 500 response. Errors from `init!` and
-`shutdown!` are logged before the process exits. A Roc `crash` exits the whole
-server process.
+`shutdown!` are logged before the process exits. A Roc `crash` or stack
+overflow exits the whole server process.
 
 ### Operational telemetry
 
